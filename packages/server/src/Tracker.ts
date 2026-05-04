@@ -45,14 +45,25 @@ export class Tracker<U, P> implements WebSocketBehavior<UserData> {
 
   upgrade = (res: HttpResponse, req: HttpRequest, context: us_socket_context_t) => {
     console.log('Got upgrade request');
+    
+    // Read from HttpRequest synchronously while it is still valid
+    const params = this.behaviour.preprocess ? this.behaviour.preprocess(req) : null;
+    const secWebSocketKey = req.getHeader('sec-websocket-key');
+    const secWebSocketProtocol = req.getHeader('sec-websocket-protocol');
+    const secWebSocketExtensions = req.getHeader('sec-websocket-extensions');
+
+    res.onAborted(() => {
+      res.aborted = true;
+    });
+
     res.cork(() => {
-      const params = this.behaviour.preprocess ? this.behaviour.preprocess(req) : null;
+      if (res.aborted) return;
       res.upgrade({
           params,
         }, 
-        req.getHeader('sec-websocket-key'),
-        req.getHeader('sec-websocket-protocol'),
-        req.getHeader('sec-websocket-extensions'),
+        secWebSocketKey,
+        secWebSocketProtocol,
+        secWebSocketExtensions,
         context
       );
     });

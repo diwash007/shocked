@@ -7,7 +7,7 @@
     "redis": "^2.8.0",
     "shocked-local-broker": "^4.0.1",
     "shocked-redis-broker": "^4.0.1",
-    "shocked-server": "^4.0.2"
+    "shocked-server": "^4.0.4-alpha.2"
   },
   "scripts": {
     "start": "ts-node-dev --respawn --watch '../../packages/server/src' --transpileOnly src/index.ts",
