@@ -45,18 +45,17 @@ export class Tracker<U, P> implements WebSocketBehavior<UserData> {
 
   upgrade = (res: HttpResponse, req: HttpRequest, context: us_socket_context_t) => {
     console.log('Got upgrade request');
-    if (this.behaviour.preprocess) {
-      this.behaviour.preprocess(req);
-    }
-
-    res.upgrade({
-        params: this.behaviour.preprocess ? this.behaviour.preprocess(req) : null,
-      }, 
-      req.getHeader('sec-websocket-key'),
-      req.getHeader('sec-websocket-protocol'),
-      req.getHeader('sec-websocket-extensions'),
-      context
-    );
+    res.cork(() => {
+      const params = this.behaviour.preprocess ? this.behaviour.preprocess(req) : null;
+      res.upgrade({
+          params,
+        }, 
+        req.getHeader('sec-websocket-key'),
+        req.getHeader('sec-websocket-protocol'),
+        req.getHeader('sec-websocket-extensions'),
+        context
+      );
+    });
   }
 
   // Websocket drain event

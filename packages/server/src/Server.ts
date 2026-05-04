@@ -4,7 +4,9 @@ import { Unsubscribe } from 'shocked-types';
 
 function compat(handler: (req: HttpRequest, res: HttpResponse) => void) {
   return (res: HttpResponse, req: HttpRequest) => {
-    handler(req, res);
+    res.cork(() => {
+      handler(req, res);
+    });
   }
 }
 
