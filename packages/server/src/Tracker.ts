@@ -98,7 +98,7 @@ export class Tracker<U, P> implements WebSocketBehavior<UserData> {
           user = await this.behaviour.onIdent(payload[1], ws.getUserData().params);
         } catch (err) {
           // Send a 'clearIdent' error
-          ws.end(CLEAR_IDENT, err instanceof Error ? err.message : err as string);
+          try { ws.end(CLEAR_IDENT, err instanceof Error ? err.message : err as string); } catch (e) {}
           return;
         }
 
@@ -133,9 +133,9 @@ export class Tracker<U, P> implements WebSocketBehavior<UserData> {
         const id = payload[1];
         try {
           const result = await session.execute(payload[2], payload[3]);
-          ws.send(JSON.stringify([API_RESPONSE, id, false, result]));
+          session.send([API_RESPONSE, id, false, result]);
         } catch (err) {
-          ws.send(JSON.stringify([API_RESPONSE, id, true, err instanceof Error ? err.message: err]));
+          session.send([API_RESPONSE, id, true, err instanceof Error ? err.message: err]);
         }
       }
     } catch (err) {
@@ -145,7 +145,7 @@ export class Tracker<U, P> implements WebSocketBehavior<UserData> {
       try {
         ws.close();
       } catch (err) {
-        console.error('[Tracker] Unable to close WS connection.'); 
+        // Ignore: Unable to close WS connection
       }
     }
   }

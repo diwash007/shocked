@@ -40,8 +40,13 @@ export default class Session<U, P> extends EventEmitter implements SessionInterf
   drain(socket: WebSocket<UserData>) {
     while (this.messageQueue.length > 0) {
       const message = this.messageQueue.shift() as string;
-      if (!socket.send(message)) {
-        this.messageQueue.unshift(message);
+      try {
+        if (!socket.send(message)) {
+          this.messageQueue.unshift(message);
+          return;
+        }
+      } catch (err) {
+        this.socket = null;
         return;
       }
     }
@@ -73,12 +78,12 @@ export default class Session<U, P> extends EventEmitter implements SessionInterf
     if (this.messageQueue.length) {
       this.messageQueue.push(message);
     } else {
-      // Try to send it, failing with keep it on the queue
-      // this could happen when the socket buffer is not available
-      // at the moment, the drain event will give an oppertunity to
-      // clean it up
-      const ok = this.socket.send(message);
-      if (!ok) this.messageQueue.push(message);
+      try {
+        const ok = this.socket.send(message);
+        if (!ok) this.messageQueue.push(message);
+      } catch (err) {
+        this.socket = null;
+      }
     }
   }
 
