@@ -44,8 +44,6 @@ export class Tracker<U, P> implements WebSocketBehavior<UserData> {
   }
 
   upgrade = (res: HttpResponse, req: HttpRequest, context: us_socket_context_t) => {
-    console.log('Got upgrade request');
-    
     // Read from HttpRequest synchronously while it is still valid
     const params = this.behaviour.preprocess ? this.behaviour.preprocess(req) : null;
     const secWebSocketKey = req.getHeader('sec-websocket-key');
